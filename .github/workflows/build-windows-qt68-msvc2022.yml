@@ -1,0 +1,187 @@
+name: Windows Qt 6.8.3 MSVC 2022 packages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-qt683-msvc2022-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: ${{ matrix.configuration }} (Qt 6.8.3, MSVC 2022 x64)
+    runs-on: windows-2022
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        configuration:
+          - Debug
+          - Release
+
+    env:
+      QT_VERSION: "6.8.3"
+      QT_ARCH: win64_msvc2022_64
+
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          aqtversion: null
+          version: ${{ env.QT_VERSION }}
+          arch: ${{ env.QT_ARCH }}
+          modules: qtshadertools qtscxml
+          cache: true
+
+      - name: Install Ninja
+        uses: turtlesec-no/get-ninja@main
+
+      - name: Set up MSVC 2022 x64
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Verify toolchain
+        shell: pwsh
+        run: |
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $vsVersion = & $vswhere -latest -products * `
+            -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 `
+            -property installationVersion
+          if (-not $vsVersion.StartsWith("17.")) {
+            throw "Expected Visual Studio 2022 (17.x), found '$vsVersion'"
+          }
+          Write-Host "Visual Studio: $vsVersion"
+          cl 2>&1 | Select-Object -First 2
+          cmake --version
+          ninja --version
+          qmake -query QT_VERSION
+
+      - name: Configure
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $prefix = Join-Path $env:GITHUB_WORKSPACE "install\${{ matrix.configuration }}"
+          cmake -S . -B build -G Ninja `
+            -DCMAKE_BUILD_TYPE=${{ matrix.configuration }} `
+            -DCMAKE_INSTALL_PREFIX="$prefix" `
+            -DGAMMARAY_INSTALL_QT_LAYOUT=ON `
+            -DGAMMARAY_MULTI_BUILD=OFF `
+            -DGAMMARAY_BUILD_DOCS=OFF `
+            -DGAMMARAY_WITH_KDSME=OFF `
+            -DWARNINGS_ARE_ERRORS=OFF
+          if ($LASTEXITCODE -ne 0) {
+            throw "CMake configure failed with exit code $LASTEXITCODE"
+          }
+
+      - name: Build
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          cmake --build build --parallel
+          if ($LASTEXITCODE -ne 0) {
+            throw "Build failed with exit code $LASTEXITCODE"
+          }
+
+      - name: Install
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          cmake --install build
+          if ($LASTEXITCODE -ne 0) {
+            throw "Install failed with exit code $LASTEXITCODE"
+          }
+
+          $prefix = Join-Path $env:GITHUB_WORKSPACE "install\${{ matrix.configuration }}"
+          if (-not (Test-Path (Join-Path $prefix "bin\GammaRay.exe"))) {
+            throw "GammaRay.exe was not installed"
+          }
+          if (-not (Get-ChildItem $prefix -Recurse -Filter "gammaray_probe*.dll")) {
+            throw "The GammaRay probe was not installed"
+          }
+
+      - name: Deploy Qt and MSVC runtime
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $prefix = Join-Path $env:GITHUB_WORKSPACE "install\${{ matrix.configuration }}"
+          $binDir = Join-Path $prefix "bin"
+          $binaries = Get-ChildItem $prefix -Recurse -File |
+            Where-Object { $_.Extension -in ".exe", ".dll" }
+
+          foreach ($binary in $binaries) {
+            Write-Host "windeployqt: $($binary.FullName)"
+            & windeployqt.exe `
+              --dir $binDir `
+              --compiler-runtime `
+              --no-translations `
+              --no-system-d3d-compiler `
+              --no-opengl-sw `
+              $binary.FullName
+            if ($LASTEXITCODE -ne 0) {
+              throw "windeployqt failed for $($binary.FullName) with exit code $LASTEXITCODE"
+            }
+          }
+
+          if (-not (Get-ChildItem $binDir -Filter "Qt6Core*.dll")) {
+            throw "Qt6Core runtime was not deployed"
+          }
+          if (-not (Get-ChildItem (Join-Path $binDir "platforms") -Filter "qwindows*.dll")) {
+            throw "The Qt Windows platform plugin was not deployed"
+          }
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $prefix = Join-Path $env:GITHUB_WORKSPACE "install\${{ matrix.configuration }}"
+          $version = (Get-Content version.txt -Raw).Trim()
+          $configuration = "${{ matrix.configuration }}"
+          $name = "GammaRay-$version-Qt$env:QT_VERSION-msvc2022-x64-$configuration"
+
+          @"
+          GammaRay $version
+          Qt $env:QT_VERSION ($env:QT_ARCH)
+          MSVC 2022 x64
+          Configuration $configuration
+          Commit $env:GITHUB_SHA
+          Workflow run $env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID
+          "@ | Set-Content (Join-Path $prefix "BUILD-INFO.txt")
+
+          $packageDir = Join-Path $env:GITHUB_WORKSPACE "package"
+          New-Item -ItemType Directory -Force -Path $packageDir | Out-Null
+          $packageRoot = Join-Path $packageDir $name
+          Copy-Item $prefix $packageRoot -Recurse
+          Push-Location $packageDir
+          try {
+            & 7z.exe a -tzip -mx=5 "$name.zip" $name
+            if ($LASTEXITCODE -ne 0) {
+              throw "Creating $name.zip failed with exit code $LASTEXITCODE"
+            }
+          } finally {
+            Pop-Location
+          }
+
+          @"
+          ### $configuration package
+
+          - Qt: $env:QT_VERSION ($env:QT_ARCH)
+          - Compiler: MSVC 2022 x64
+          - Archive: ${name}.zip
+          "@ >> $env:GITHUB_STEP_SUMMARY
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: GammaRay-${{ matrix.configuration }}-Qt6.8.3-msvc2022-x64
+          path: package/*.zip
+          if-no-files-found: error
+          retention-days: 30
