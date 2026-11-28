@@ -119,15 +119,21 @@ jobs:
 
           foreach ($binary in $binaries) {
             Write-Host "windeployqt: $($binary.FullName)"
-            & windeployqt.exe `
+            $deployOutput = & windeployqt.exe `
               --dir $binDir `
               --compiler-runtime `
               --no-translations `
               --no-system-d3d-compiler `
               --no-opengl-sw `
-              $binary.FullName
-            if ($LASTEXITCODE -ne 0) {
-              throw "windeployqt failed for $($binary.FullName) with exit code $LASTEXITCODE"
+              $binary.FullName 2>&1
+            $deployExitCode = $LASTEXITCODE
+            $deployOutput | ForEach-Object { Write-Host $_ }
+            if ($deployExitCode -ne 0) {
+              if (($deployOutput -join "`n") -match "does not seem to be a Qt (executable|library)") {
+                Write-Host "Skipping non-Qt binary: $($binary.FullName)"
+                continue
+              }
+              throw "windeployqt failed for $($binary.FullName) with exit code $deployExitCode"
             }
           }
 
