@@ -1,6 +1,7 @@
 {
     "id": "gammaray_styleinspector",
     "name": "Styles",
+    "name[zh_CN]": "样式",
     "types": [
         "QStyle"
     ]

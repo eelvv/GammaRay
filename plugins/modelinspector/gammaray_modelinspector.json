@@ -1,6 +1,7 @@
 {
     "id": "gammaray_modelinspector",
     "name": "Models",
+    "name[zh_CN]": "模型",
     "name[de]": "Modelle",
     "selectableTypes": [
         "QAbstractItemModel",

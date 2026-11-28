@@ -21,6 +21,7 @@
 #include <QLibraryInfo>
 #include <QLocale>
 #include <QDir>
+#include <QSettings>
 #include <QTranslator>
 
 using namespace GammaRay;
@@ -39,9 +40,11 @@ void Translator::loadTranslations(const QString &catalog, const QString &path, c
 {
     const QDir dir(path);
     const QLocale locale;
-    QStringList names = locale.uiLanguages();
-    if (!overrideLanguage.isEmpty())
-        names.prepend(overrideLanguage);
+    QStringList names;
+    if (overrideLanguage.isEmpty())
+        names = locale.uiLanguages();
+    else
+        names.append(overrideLanguage);
 
     for (const QString &name : std::as_const(names)) {
         const QLocale uiLocale(name);
@@ -74,6 +77,23 @@ void Translator::loadGammaRayTranslations(const QString &overrideLanguage)
 
 void Translator::loadStandAloneTranslations(const QString &overrideLanguage)
 {
-    loadGammaRayTranslations(overrideLanguage);
-    loadTranslations(QStringLiteral("qt"), qtTranslationsPath(), overrideLanguage);
+    const QString language = overrideLanguage.isNull() ? configuredLanguage() : overrideLanguage;
+    loadGammaRayTranslations(language);
+    loadTranslations(QStringLiteral("qt"), qtTranslationsPath(), language);
+}
+
+QString Translator::configuredLanguage()
+{
+    QSettings settings;
+    return settings.value(QStringLiteral("Translation/Language")).toString();
+}
+
+void Translator::setConfiguredLanguage(const QString &language)
+{
+    QSettings settings;
+    settings.beginGroup(QStringLiteral("Translation"));
+    if (language.isEmpty())
+        settings.remove(QStringLiteral("Language"));
+    else
+        settings.setValue(QStringLiteral("Language"), language);
 }

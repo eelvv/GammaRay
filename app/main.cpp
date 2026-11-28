@@ -15,6 +15,7 @@
 #include <config-gammaray-version.h>
 
 #include <common/paths.h>
+#include <common/translator.h>
 
 #include <launcher/core/launcher.h>
 #include <launcher/core/launchoptions.h>
@@ -115,6 +116,7 @@ int main(int argc, char **argv)
         GAMMARAY_INVERSE_BIN_DIR
 #endif
     );
+    Translator::loadStandAloneTranslations();
     ClientConnectionManager::init();
 
     Orchestrator o;

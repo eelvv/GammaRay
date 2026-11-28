@@ -1,6 +1,7 @@
 {
     "id": "gammaray_widgetinspector",
     "name": "Widgets",
+    "name[zh_CN]": "控件",
     "types": [
         "QWidget",
         "QApplication"

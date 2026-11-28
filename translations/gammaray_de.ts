@@ -1505,6 +1505,19 @@ Fehler: %1</translation>
         <source>&amp;Contribute...</source>
         <translation>&amp;Beitragen...</translation>
     </message>
+    <message>
+        <location/>
+        <source>System Default</source>
+        <translation>Systemstandard</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation>Sprache</translation>
+    </message>
+    <message>
+        <source>The language change will take effect after restarting GammaRay.</source>
+        <translation>Die Sprachänderung wird nach einem Neustart von GammaRay wirksam.</translation>
+    </message>
 </context>
 <context>
     <name>GammaRay::MaterialTab</name>

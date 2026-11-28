@@ -2,6 +2,7 @@
     "hidden": false,
     "id": "gammaray_positioning",
     "name": "Positioning",
+    "name[zh_CN]": "定位",
     "name[de]": "Positionierung",
     "types": [
         "QGeoPositionInfoSource",

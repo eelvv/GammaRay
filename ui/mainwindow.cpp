@@ -29,6 +29,7 @@
 #include "common/modelroles.h"
 #include "common/endpoint.h"
 #include "common/probecontrollerinterface.h"
+#include "common/translator.h"
 
 #include "kde/klinkitemselectionmodel.h"
 
@@ -58,6 +59,7 @@
 #include <QInputDialog>
 #include <QLabel>
 #include <QMenu>
+#include <QMessageBox>
 #include <QProcess>
 #include <QSettings>
 #include <QStyleFactory>
@@ -100,6 +102,20 @@ static const int ideSettingsSize = sizeof(ideSettings) / sizeof(IdeSettings);
 
 static const int IDE_SETTING_CUSTOM = -2;
 static const int IDE_SETTING_DEFAULT = -1;
+
+struct LanguageOption
+{
+    const char *code;
+    const char *name;
+};
+
+static const LanguageOption languageOptions[] = {
+    { "", "System Default" },
+    { "en", "English" },
+    { "de", "Deutsch" },
+    { "zh_CN", "简体中文" },
+};
+static const int languageOptionsSize = sizeof(languageOptions) / sizeof(LanguageOption);
 
 QStyle *gammarayStyleOverride()
 {
@@ -225,6 +241,32 @@ MainWindow::MainWindow(QWidget *parent)
     ui->mainToolBar->setHidden(true);
 
     setWindowTitle(tr("GammaRay (%1)").arg(Endpoint::instance()->label()));
+
+    // Language
+    auto *languageMenu = new QMenu(tr("Language"), this);
+    auto *languageGroup = new QActionGroup(languageMenu);
+    languageGroup->setExclusive(true);
+
+    const auto configuredLanguage = Translator::configuredLanguage();
+    for (int i = 0; i < languageOptionsSize; ++i) {
+        auto *languageAction = new QAction(languageMenu);
+        languageAction->setText(i == 0 ? tr("System Default")
+                                       : QString::fromUtf8(languageOptions[i].name));
+        languageAction->setCheckable(true);
+        languageAction->setChecked(configuredLanguage == QLatin1String(languageOptions[i].code));
+        languageAction->setData(QString::fromLatin1(languageOptions[i].code));
+        languageGroup->addAction(languageAction);
+        languageMenu->addAction(languageAction);
+    }
+
+    connect(languageGroup, &QActionGroup::triggered, this, [this](QAction *action) {
+        Translator::setConfiguredLanguage(action->data().toString());
+        QMessageBox::information(
+            this, tr("Language"),
+            tr("The language change will take effect after restarting GammaRay."));
+    });
+
+    ui->menuSettings->addMenu(languageMenu);
 
     // Code Navigation
     QAction *configAction =

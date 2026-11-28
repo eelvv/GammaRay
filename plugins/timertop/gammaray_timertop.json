@@ -1,6 +1,7 @@
 {
     "id": "gammaray_timertop",
     "name": "Timers",
+    "name[zh_CN]": "计时器",
     "name[de]": "Timer",
     "selectableTypes": [
         "QTimer"

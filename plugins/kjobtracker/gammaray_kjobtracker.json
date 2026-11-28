@@ -1,6 +1,7 @@
 {
     "id": "gammaray_kjobtracker",
     "name": "KJobs",
+    "name[zh_CN]": "KJobs",
     "types": [
         "KJob"
     ]

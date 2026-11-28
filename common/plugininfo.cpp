@@ -13,6 +13,7 @@
 
 #include "plugininfo.h"
 #include "paths.h"
+#include "translator.h"
 
 #include <QDebug>
 #include <QDir>
@@ -89,8 +90,14 @@ bool PluginInfo::isValid() const
 
 static QString readLocalized(const QLocale &locale, const QJsonObject &obj, const QString &baseKey)
 {
+    QStringList names;
+    const auto configuredLanguage = Translator::configuredLanguage();
+    if (configuredLanguage.isEmpty())
+        names = locale.uiLanguages();
+    else
+        names.append(configuredLanguage);
+
     const QString qtcLanguage = qApp->property("qtc_locale").toString();
-    QStringList names = locale.uiLanguages();
     if (!qtcLanguage.isEmpty())
         names.prepend(qtcLanguage);
 

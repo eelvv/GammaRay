@@ -1,6 +1,7 @@
 {
     "id": "gammaray_webinspector",
     "name": "Web Inspector",
+    "name[zh_CN]": "Web 检查器",
     "name[de]": "Web Inspektor",
     "types": [
         "QWebEnginePage",

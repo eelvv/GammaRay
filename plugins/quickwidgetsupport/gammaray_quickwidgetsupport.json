@@ -1,6 +1,7 @@
 {
     "id": "gammaray_quickwidgetsupport",
     "name": "Quick Widgets Support",
+    "name[zh_CN]": "Quick 控件支持",
     "types": [
         "QQuickWidget"
     ],

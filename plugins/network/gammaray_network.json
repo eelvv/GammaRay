@@ -2,6 +2,7 @@
     "hidden": false,
     "id": "gammaray_network",
     "name": "Network",
+    "name[zh_CN]": "网络",
     "name[de]": "Netzwerk",
     "types": [
         "QObject"

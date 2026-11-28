@@ -1,6 +1,7 @@
 {
     "id": "gammaray_signalmonitor",
     "name": "Signals",
+    "name[zh_CN]": "信号",
     "name[de]": "Signale",
     "selectableTypes": [
         "QObject"

@@ -1,6 +1,7 @@
 {
     "id": "gammaray_translationinspector",
     "name": "Translations",
+    "name[zh_CN]": "翻译",
     "name[de]": "Übersetzungen",
     "selectableTypes": [
         "QTranslator"

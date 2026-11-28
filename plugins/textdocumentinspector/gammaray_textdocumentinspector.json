@@ -1,6 +1,7 @@
 {
     "id": "gammaray_textdocumentinspector",
     "name": "Text Documents",
+    "name[zh_CN]": "文本文档",
     "name[de]": "Text Dokumente",
     "selectableTypes": [
         "QTextDocument",

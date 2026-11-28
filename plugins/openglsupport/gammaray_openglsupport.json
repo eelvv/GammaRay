@@ -2,6 +2,7 @@
     "hidden": true,
     "id": "gammaray_openglsupport",
     "name": "OpenGL Support",
+    "name[zh_CN]": "OpenGL 支持",
     "types": [
         "QOpenGLShader",
         "QOpenGLShaderProgram"

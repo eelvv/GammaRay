@@ -1,6 +1,7 @@
 {
     "id": "gammaray_bluetooth",
     "name": "Bluetooth",
+    "name[zh_CN]": "蓝牙",
     "types": [
         "QBluetoothDeviceDiscoveryAgent",
         "QBluetoothLocalDevice",

@@ -2,6 +2,7 @@
     "hidden": true,
     "id": "gammaray_guisupport",
     "name": "GUI Support",
+    "name[zh_CN]": "GUI 支持",
     "name[de]": "GUI Unterstützung",
     "types": [
         "QObject"

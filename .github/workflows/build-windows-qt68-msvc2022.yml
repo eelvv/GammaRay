@@ -122,7 +122,6 @@ jobs:
             $deployOutput = & windeployqt.exe `
               --dir $binDir `
               --compiler-runtime `
-              --no-translations `
               --no-system-d3d-compiler `
               --no-opengl-sw `
               $binary.FullName 2>&1
@@ -142,6 +141,12 @@ jobs:
           }
           if (-not (Get-ChildItem (Join-Path $binDir "platforms") -Filter "qwindows*.dll")) {
             throw "The Qt Windows platform plugin was not deployed"
+          }
+          if (-not (Get-ChildItem $prefix -Recurse -Filter "gammaray_zh_CN.qm")) {
+            throw "The GammaRay Chinese translation was not installed"
+          }
+          if (-not (Get-ChildItem $prefix -Recurse -Filter "qt_zh_CN.qm")) {
+            throw "The Qt Chinese translation was not deployed"
           }
 
       - name: Package

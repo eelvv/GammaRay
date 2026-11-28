@@ -1,6 +1,7 @@
 {
     "id": "gammaray_sysinfo",
     "name": "System",
+    "name[zh_CN]": "系统",
     "types": [
         "QObject"
     ],

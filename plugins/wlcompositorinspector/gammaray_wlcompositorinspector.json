@@ -1,6 +1,7 @@
 {
     "id": "gammaray_wlcompositorinspector",
     "name": "Wayland Compositor",
+    "name[zh_CN]": "Wayland 合成器",
     "selectableTypes": [
         "QWaylandClient"
     ],

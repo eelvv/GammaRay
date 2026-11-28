@@ -1,6 +1,7 @@
 {
     "id": "gammaray_eventmonitor",
     "name": "Events",
+    "name[zh_CN]": "事件",
     "types": [
         "QObject"
     ]

@@ -1,6 +1,7 @@
 {
     "id": "gammaray_statemachineviewer",
     "name": "State Machines",
+    "name[zh_CN]": "状态机",
     "name[de]": "Zustandsautomaten",
     "selectableTypes": [
         "QAbstractState"

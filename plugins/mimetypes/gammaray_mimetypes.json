@@ -2,6 +2,7 @@
     "hidden": false,
     "id": "gammaray_mimetypes",
     "name": "Mime Types",
+    "name[zh_CN]": "MIME 类型",
     "name[de]": "Mime Typen",
     "types": [
         "QObject"

@@ -7,7 +7,7 @@
 # Contact KDAB at <info@kdab.com> for commercial licensing options.
 #
 
-set(LANGUAGES en de)
+set(LANGUAGES en de zh_CN)
 
 # translation tools
 add_executable(

@@ -1,6 +1,7 @@
 {
     "id": "gammaray_actioninspector",
     "name": "Actions",
+    "name[zh_CN]": "操作",
     "name[de]": "Aktionen",
     "selectableTypes": [
         "QAction"

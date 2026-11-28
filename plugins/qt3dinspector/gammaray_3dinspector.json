@@ -2,6 +2,7 @@
     "hidden": false,
     "id": "gammaray_3dinspector",
     "name": "Qt3D Inspector",
+    "name[zh_CN]": "Qt3D 检查器",
     "name[de]": "Qt3D Inspektor",
     "selectableTypes": [
         "Qt3DCore::QAspectEngine",

@@ -1,6 +1,7 @@
 {
     "id": "gammaray_fontbrowser",
     "name": "Font Browser",
+    "name[zh_CN]": "字体浏览器",
     "name[de]": "Schriftarten",
     "types": [
         "QGuiApplication",

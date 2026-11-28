@@ -1,6 +1,7 @@
 {
     "id": "gammaray_localeinspector",
     "name": "Locales",
+    "name[zh_CN]": "区域设置",
     "types": [
         "QObject"
     ]

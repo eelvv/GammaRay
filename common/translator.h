@@ -25,6 +25,11 @@ void GAMMARAY_COMMON_EXPORT loadTranslations(const QString &catalog, const QStri
                                              const QString &overrideLanguage = QString());
 void GAMMARAY_COMMON_EXPORT loadGammaRayTranslations(const QString &overrideLanguage = QString());
 void GAMMARAY_COMMON_EXPORT loadStandAloneTranslations(const QString &overrideLanguage = QString());
+
+/** Language override stored in the application settings, or an empty string for the system language. */
+QString GAMMARAY_COMMON_EXPORT configuredLanguage();
+/** Store a language override in the application settings. */
+void GAMMARAY_COMMON_EXPORT setConfiguredLanguage(const QString &language);
 }
 }
 

@@ -1,6 +1,7 @@
 {
     "id": "gammaray_quickinspector",
     "name": "Quick Scenes",
+    "name[zh_CN]": "Quick 场景",
     "name[de]": "Quick Szenen",
     "selectableTypes": [
         "QQuickItem",

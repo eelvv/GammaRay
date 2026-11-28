@@ -2,6 +2,7 @@
     "hidden": true,
     "id": "gammaray_qmlsupport",
     "name": "QML Support",
+    "name[zh_CN]": "QML 支持",
     "name[de]": "QML Unterstützung",
     "types": [
         "QJSEngine"
