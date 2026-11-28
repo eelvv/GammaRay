@@ -114,14 +114,32 @@ jobs:
           $ErrorActionPreference = "Stop"
           $prefix = Join-Path $env:GITHUB_WORKSPACE "install\${{ matrix.configuration }}"
           $binDir = Join-Path $prefix "bin"
+          $mainExecutable = Join-Path $binDir "GammaRay.exe"
+
+          Write-Host "windeployqt: $mainExecutable"
+          $deployOutput = & windeployqt.exe `
+            --dir $binDir `
+            --compiler-runtime `
+            --no-system-d3d-compiler `
+            --no-opengl-sw `
+            $mainExecutable 2>&1
+          $deployExitCode = $LASTEXITCODE
+          $deployOutput | ForEach-Object { Write-Host $_ }
+          if ($deployExitCode -ne 0) {
+            throw "windeployqt failed for $mainExecutable with exit code $deployExitCode"
+          }
+
           $binaries = Get-ChildItem $prefix -Recurse -File |
-            Where-Object { $_.Extension -in ".exe", ".dll" }
+            Where-Object { $_.Extension -in ".exe", ".dll" -and $_.FullName -ne $mainExecutable }
 
           foreach ($binary in $binaries) {
             Write-Host "windeployqt: $($binary.FullName)"
             $deployOutput = & windeployqt.exe `
               --dir $binDir `
               --compiler-runtime `
+              --no-plugins `
+              --no-quick-import `
+              --no-translations `
               --no-system-d3d-compiler `
               --no-opengl-sw `
               $binary.FullName 2>&1
